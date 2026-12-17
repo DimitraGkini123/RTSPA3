@@ -54,6 +54,7 @@ add_executable(${PROJECTNAME}
     src/utils/delay.c
     src/utils/policies/srp/srp.c
     src/utils/data_types/stack.c
+    src/utils/policies/npp/npp.c
     )
 
 # Add this line to include the directory containing lwipopts.h

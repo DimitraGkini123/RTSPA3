@@ -8,6 +8,7 @@ struct NPPSemaphore
     SemaphoreHandle_t mutex; // mutex to protect access to the semaphore
 };
 struct NPPSemaphore nppSem;
+static UBaseType_t originalPriority;
 
 // Function to initialize the NPP semaphore
 void initNPP() {
@@ -18,17 +19,48 @@ void initNPP() {
 
 // non-preemptive protocol: lock function
 BaseType_t NPPlock() {
-    // TODO: implement the NPP lock function
-    // ...
-    // HINT: you can use uxTaskPriorityGet() and vTaskPrioritySet() to get and set the priority of a task
-    return pdFAIL;
+    // save the current task's priority to update it in the unlock
+    TaskHandle_t currentTask = xTaskGetCurrentTaskHandle();
+    UBaseType_t currentPriority = uxTaskPriorityGet(currentTask);
+
+    // give the current task the highest priority 
+    vTaskPrioritySet(currentTask, configMAX_PRIORITIES - 1);
+
+    //if (nppSem.owner != NULL) {
+    if (xSemaphoreTake(nppSem.mutex, 0) != pdPASS){
+        vTaskPrioritySet(currentTask, currentPriority);
+        return pdFAIL;
+    }
+
+    nppSem.owner = currentTask;
+    nppSem.originalPriority = currentPriority;
+
+    return pdPASS;
 }
 
 // non-preemptive protocol: unlock function
 BaseType_t NPPunlock() {
-    // TODO: implement the NPP unlock function
-    // ...
-    // HINT1: you can use uxTaskPriorityGet() and vTaskPrioritySet() to get and set the priority of a task
-    // HINT2: make sure that only the task that owns the lock can release it
-    return pdFAIL;
+    TaskHandle_t currentTask = xTaskGetCurrentTaskHandle();
+
+    // Check that the current task owns the lock
+    if (nppSem.owner != currentTask) {
+        return pdFAIL;
+    }
+
+    // Save the original priority locally
+    UBaseType_t initialPriority = nppSem.originalPriority;
+
+    // Release ownership
+    nppSem.owner = NULL;
+
+    // Release the mutex
+    if (xSemaphoreGive(nppSem.mutex) != pdPASS) {
+        nppSem.owner = currentTask;
+        return pdFAIL;
+    }
+
+    // Restore the original priority
+    vTaskPrioritySet(currentTask, initialPriority);
+
+    return pdPASS;
 }
