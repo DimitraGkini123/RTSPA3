@@ -211,11 +211,14 @@ int main() {
                 xTaskCreate(vTask4, "Task 4", 8192, NULL, 1, &t4Handle);
                 printf("Tasks created\n");
                 
-                // create semaphores
-                sem1 = xSemaphoreCreateBinary();
-                xSemaphoreGive(sem1);
-                sem2 = xSemaphoreCreateBinary();
-                xSemaphoreGive(sem2);
+                // create mutexes for part 3
+                sem1 = xSemaphoreCreateMutex();
+                sem2 = xSemaphoreCreateMutex();
+
+                if (sem1 == NULL || sem2 == NULL) {
+                    printf("Mutex creation failed\n");
+                    return -1;
+                }
                 // start the scheduler
                 printf("Scheduler started\n");
                 vTaskStartScheduler();
