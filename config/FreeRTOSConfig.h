@@ -73,7 +73,14 @@
 #define configMESSAGE_BUFFER_LENGTH_TYPE        size_t
 
 /* Memory allocation related definitions. */
+#if PICO_RP2350
+/* Keep the port's pre-main event group off the heap so USB interrupts
+ * remain enabled while the menu waits for the scheduler to start. */
+#define configSUPPORT_STATIC_ALLOCATION         1
+#define configKERNEL_PROVIDED_STATIC_MEMORY     1
+#else
 #define configSUPPORT_STATIC_ALLOCATION         0
+#endif
 #define configSUPPORT_DYNAMIC_ALLOCATION        1
 #define configTOTAL_HEAP_SIZE                   (200*1024)
 #define configAPPLICATION_ALLOCATED_HEAP        0
@@ -108,7 +115,16 @@
 /* SMP port only */
 #define configNUMBER_OF_CORES                   1
 
-/* RP2040 specific */
+#if PICO_RP2350
+/* FreeRTOS RP2350 Cortex-M33 port */
+#define configENABLE_FPU                        1
+#define configENABLE_MPU                        0
+#define configENABLE_TRUSTZONE                  0
+#define configRUN_FREERTOS_SECURE_ONLY          1
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY    16
+#endif
+
+/* Pico SDK integration */
 #define configSUPPORT_PICO_SYNC_INTEROP         1
 #define configSUPPORT_PICO_TIME_INTEROP         1
 

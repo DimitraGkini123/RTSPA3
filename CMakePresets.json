@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "common",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-${presetName}",
+      "cacheVariables": {
+        "PICO_BOARD": "${presetName}",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    { "name": "pico_w", "inherits": "common", "displayName": "Pico W" },
+    { "name": "pico2_w", "inherits": "common", "displayName": "Pico 2 W" }
+  ],
+  "buildPresets": [
+    { "name": "pico_w", "configurePreset": "pico_w" },
+    { "name": "pico2_w", "configurePreset": "pico2_w" }
+  ]
+}

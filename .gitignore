@@ -1,2 +1,7 @@
-build
-!.vscode/*
+/.vscode/
+/build/
+/build-*/
+/CMakeUserPresets.json
+/FreeRTOS-Kernel/
+.DS_Store
+Thumbs.db
