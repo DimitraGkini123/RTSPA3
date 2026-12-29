@@ -49,7 +49,7 @@ pico_sdk_init()
 # Add executable. Default name is the project name, version 0.1
 
 add_executable(${PROJECTNAME}
-    src/main.c
+    src/main_srp.c
     src/utils/traces/traces.c
     src/utils/delay.c
     src/utils/policies/srp/srp.c
